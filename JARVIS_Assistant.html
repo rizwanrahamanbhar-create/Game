@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#020b18">
+<title>JARVIS — Personal Assistant</title>
+<style>
+:root{--cyan:#38e8ff;--blue:#168bff;--bg:#020813;--panel:rgba(7,24,45,.82);--muted:#8eb5c9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 30%,#092b49 0%,#041224 42%,#01050c 100%);color:#eafaff;font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(transparent 97%,#38e8ff0c 98%),linear-gradient(90deg,transparent 97%,#38e8ff0c 98%);background-size:32px 32px;mask-image:linear-gradient(to bottom,black,transparent)}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid #38e8ff35;letter-spacing:3px;font-size:12px;color:var(--cyan)}.status{font-size:10px;letter-spacing:1px;color:#a5ffdb}
+main{max-width:720px;margin:auto;padding:22px 18px 42px}.hero{text-align:center;padding:18px 0 22px}.eyebrow{color:var(--muted);letter-spacing:4px;font-size:10px}
+h1{font-size:clamp(34px,9vw,54px);letter-spacing:8px;margin:8px 0 2px;color:#f1fdff;text-shadow:0 0 20px #38e8ff88}
+.sub{font-size:12px;color:var(--cyan);letter-spacing:3px}
+.core{width:190px;height:190px;margin:24px auto;position:relative;display:grid;place-items:center}
+.ring{position:absolute;border:1px solid #38e8ff8a;border-radius:50%;inset:0;box-shadow:0 0 25px #168bff20,inset 0 0 22px #168bff20;animation:spin 16s linear infinite}
+.ring:before,.ring:after{content:"";position:absolute;border:2px solid var(--cyan);width:9px;height:9px;border-radius:50%;background:#071b30;box-shadow:0 0 12px var(--cyan)}.ring:before{top:24px;left:20px}.ring:after{bottom:22px;right:18px}
+.ring.two{inset:15px;border-style:dashed;animation-direction:reverse;animation-duration:22s}.ring.three{inset:33px;border-color:#168bff}
+.orb{width:80px;height:80px;border-radius:50%;border:2px solid var(--cyan);background:radial-gradient(circle,#b7fbff 0%,#38e8ff 12%,#0870a8 42%,#03152c 72%);box-shadow:0 0 25px #38e8ff,0 0 65px #168bff70;animation:pulse 2.5s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 38px #38e8ff,0 0 85px #168bff90}}
+#state{color:#a7d6e7;font-size:13px;min-height:22px}.panel{border:1px solid #38e8ff42;background:var(--panel);box-shadow:0 12px 35px #0005;border-radius:14px;padding:16px;margin:12px 0}
+.label{font-size:10px;color:var(--cyan);letter-spacing:2px;margin-bottom:10px}
+.row{display:flex;gap:9px;flex-wrap:wrap}.btn{border:1px solid #38e8ff70;background:#082744;color:#eafaff;border-radius:10px;padding:12px 14px;font:inherit;font-size:13px;cursor:pointer;flex:1;min-width:115px;transition:.2s}.btn:hover{background:#10456a}.btn.primary{background:linear-gradient(135deg,#087db5,#0956a2);border-color:var(--cyan);box-shadow:0 0 20px #168bff30}.btn:disabled{opacity:.45}
+input{width:100%;background:#020c19;border:1px solid #38e8ff55;border-radius:10px;color:white;padding:13px;font:inherit;outline:none}input:focus{border-color:var(--cyan)}
+#reply{line-height:1.7;font-size:14px;white-space:pre-wrap;min-height:40px;color:#e1f8ff}.small{color:var(--muted);font-size:11px;line-height:1.6}.history{max-height:180px;overflow:auto;font-size:12px;color:#b4d9e8}.history div{padding:7px 0;border-bottom:1px solid #38e8ff18}
+footer{text-align:center;color:#638a9e;font-size:10px;letter-spacing:1px;padding:12px}
+</style>
+</head>
+<body>
+<header><span>◈ STARK SYSTEMS</span><span class="status">● SYSTEM READY</span></header>
+<main>
+<section class="hero">
+<div class="eyebrow">PERSONAL AI INTERFACE</div><h1>J.A.R.V.I.S.</h1><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+<div class="core" aria-hidden="true"><div class="ring"></div><div class="ring two"></div><div class="ring three"></div><div class="orb"></div></div>
+<div id="state">সিস্টেম প্রস্তুত। কথা বলতে মাইক্রোফোন চাপুন।</div>
+</section>
+<section class="panel">
+<div class="label">VOICE INTERFACE / ভয়েস</div>
+<div class="row"><button class="btn primary" id="listen">🎙️ কথা বলুন</button><button class="btn" id="stop">■ থামান</button><button class="btn" id="speak">🔊 উত্তর শুনুন</button></div>
+<p class="small">মাইক্রোফোনের অনুমতি দিন। ভয়েস রিকগনিশন ব্রাউজার ও ভাষা অনুযায়ী কাজ করতে পারে; কিছু ব্রাউজারে ইন্টারনেট লাগবে।</p>
+</section>
+<section class="panel">
+<div class="label">COMMAND CONSOLE / কমান্ড লিখুন</div>
+<form id="form"><input id="question" autocomplete="off" placeholder="যেমন: সময় কত? / Open YouTube" aria-label="আপনার কমান্ড"><div class="row" style="margin-top:10px"><button class="btn primary" type="submit">▶ চালান</button><button class="btn" type="button" id="clear">মুছে ফেলুন</button></div></form>
+</section>
+<section class="panel"><div class="label">JARVIS RESPONSE / উত্তর</div><div id="reply">হ্যালো! আমি JARVIS। আপনার কমান্ডের অপেক্ষায় আছি।</div></section>
+<section class="panel"><div class="label">RECENT ACTIVITY</div><div id="history" class="history">এখনও কোনো কমান্ড নেই।</div></section>
+<footer>LOCAL DEMO • AI API ছাড়া এটি সীমিত কমান্ড চালায়</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);let lastReply="হ্যালো! আমি JARVIS। আপনার কমান্ডের অপেক্ষায় আছি।",recognition=null;
+function say(text){lastReply=text;$("reply").textContent=text;if("speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="bn-BD";u.rate=1; speechSynthesis.speak(u)}}
+function log(q,a){if($("history").textContent==="এখনও কোনো কমান্ড নেই।")$("history").textContent="";const d=document.createElement("div");d.textContent="› "+q+" — "+a;$("history").prepend(d)}
+function answer(raw){const q=raw.trim(),s=q.toLowerCase();if(!q)return;let a="";
+if(/সময়|সময়|time|কটা বাজে/.test(s)){a="এখন সময় "+new Intl.DateTimeFormat("bn-BD",{hour:"numeric",minute:"2-digit",second:"2-digit"}).format(new Date())+"।";}
+else if(/তারিখ|date|আজ কী বার|আজকের দিন/.test(s)){a="আজ "+new Intl.DateTimeFormat("bn-BD",{dateStyle:"full"}).format(new Date())+"।";}
+else if(/হ্যালো|hello|হাই|hi\b|সালাম/.test(s)){a="হ্যালো! JARVIS অনলাইনে প্রস্তুত। কীভাবে সাহায্য করতে পারি?";}
+else if(/তোমার নাম|তুমি কে|who are you|your name/.test(s)){a="আমি JARVIS, আপনার ব্যক্তিগত ব্রাউজার-ভিত্তিক সহকারী ডেমো।";}
+else if(/youtube/.test(s)){a="YouTube খুলছি।";window.open("https://m.youtube.com","_blank","noopener");}
+else if(/google|সার্চ|খুঁজে দাও|search/.test(s)){const term=q.replace(/google|সার্চ করো|সার্চ|খুঁজে দাও|search/ig,"").trim();a="ওয়েবে খোঁজার পেজ খুলছি।";window.open("https://www.google.com/search?q="+encodeURIComponent(term||q),"_blank","noopener");}
+else if(/ক্যালকুলেটর|calculator/.test(s)){a="ক্যালকুলেটর খুলতে চেষ্টা করছি।";window.location.href="https://www.google.com/search?q=calculator";}
+else if(/মজা|জোক|joke/.test(s)){a="একটা ছোট জোক: কম্পিউটার ঠান্ডা কেন? কারণ তার Windows খোলা!";}
+else if(/বন্ধ|stop|থামো/.test(s)){speechSynthesis?.cancel();a="ঠিক আছে, থেমে গেলাম।";}
+else if(/help|সাহায্য|কী করতে পারো/.test(s)){a="আমি সময় ও তারিখ বলতে, সাধারণ শুভেচ্ছার উত্তর দিতে, Google সার্চ ও YouTube খুলতে পারি। পূর্ণ AI উত্তর পেতে আলাদা AI API/সার্ভার যুক্ত করতে হবে।";}
+else{a="এই ডেমোতে ওই প্রশ্নের উত্তর দেওয়ার AI সংযুক্ত নেই। চাইলে Google-এ খুঁজে দেখতে পারি।";if(confirm("এই প্রশ্নটি Google-এ খুঁজব?"))window.open("https://www.google.com/search?q="+encodeURIComponent(q),"_blank","noopener");}
+say(a);log(q,a)}
+$("form").addEventListener("submit",e=>{e.preventDefault();answer($("question").value);$("question").value=""});
+$("clear").onclick=()=>{$("question").value="";$("reply").textContent="কমান্ড মুছে ফেলা হয়েছে।"};
+$("speak").onclick=()=>{if("speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastReply);u.lang="bn-BD";speechSynthesis.speak(u)}};
+$("stop").onclick=()=>{if(recognition)recognition.stop();if("speechSynthesis"in window)speechSynthesis.cancel();$("state").textContent="থামানো হয়েছে।"};
+$("listen").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("state").textContent="এই ব্রাউজারে voice recognition নেই। Chrome-এ চেষ্টা করুন অথবা কমান্ড লিখুন।";return;}recognition=new SR();recognition.lang="bn-BD";recognition.interimResults=false;recognition.onstart=()=>$("state").textContent="শুনছি… এখন কথা বলুন।";recognition.onerror=e=>$("state").textContent="মাইক্রোফোন সমস্যা: "+e.error+"। চাইলে লিখে কমান্ড দিন।";recognition.onend=()=>$("state").textContent="সিস্টেম প্রস্তুত।";recognition.onresult=e=>{const t=e.results[0][0].transcript;$("question").value=t;answer(t)};try{recognition.start()}catch(e){$("state").textContent="আবার মাইক্রোফোন চাপুন।"}};
+</script>
+</body></html>
